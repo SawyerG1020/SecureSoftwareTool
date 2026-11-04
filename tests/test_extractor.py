@@ -1,6 +1,7 @@
 import pytest
 from root.extractor import (
     read_pdf,
+    load_documents,
     build_zero_shot_prompt,
     build_few_shot_prompt,
     build_chain_of_thought_prompt,
@@ -57,3 +58,7 @@ def test_save_llm_outputs(tmp_path):
     content = out.read_text(encoding="utf-8")
     for header in ("*LLM Name*", "*Prompt Used*", "*Prompt Type*", "*LLM Output*"):
         assert header in content
+        
+def test_load_documents_rejects_bad_input(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_documents(str(tmp_path / "a.pdf"), str(tmp_path / "b.pdf"))

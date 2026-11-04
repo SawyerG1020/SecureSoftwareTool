@@ -1,0 +1,394 @@
+element1:
+  name: Docker daemon
+  requirements:
+  - Ensure a separate partition for containers has been created
+  - Ensure only trusted users are allowed to control Docker daemon
+  - Ensure auditing is configured for the Docker daemon
+  - Ensure TLS authentication for Docker daemon is configured
+  - Ensure the default ulimit is configured appropriately
+  - Ensure Userland Proxy is Disabled
+  - Ensure that a daemon-wide custom seccomp profile is applied if appropriate
+  - Ensure that experimental features are not implemented in production
+element2:
+  name: insecure registries
+  requirements:
+  - Ensure insecure registries are not used
+element3:
+  name: Docker daemon storage driver
+  requirements:
+  - Ensure aufs storage driver is not used
+element4:
+  name: Docker daemon TLS authentication
+  requirements:
+  - Ensure TLS authentication for Docker daemon is configured
+element5:
+  name: Default cgroup usage
+  requirements:
+  - Ensure the default cgroup usage has been confirmed
+element6:
+  name: Base device size
+  requirements:
+  - Ensure base device size is not changed until needed
+element7:
+  name: Docker daemon proxy
+  requirements:
+  - Ensure Userland Proxy is Disabled
+element8:
+  name: Daemon-wide custom seccomp profile
+  requirements:
+  - Ensure that a daemon-wide custom seccomp profile is applied if appropriate
+element9:
+  name: docker.service file ownership
+  requirements:
+  - Ensure that the docker.service file ownership is set to root:root
+element10:
+  name: docker.socket file permissions
+  requirements:
+  - Ensure that docker.socket file permissions are set to 644 or more restrictive
+element11:
+  name: registry certificate file ownership
+  requirements:
+  - Ensure that registry certificate file ownership is set to root:root
+element12:
+  name: TLS CA certificate file permissions
+  requirements:
+  - Ensure that TLS CA certificate file permissions are set to 444 or more restrictively
+element13:
+  name: Docker server certificate key file ownership
+  requirements:
+  - Ensure that the Docker socket file ownership is set to root:docker
+element14:
+  name: Docker socket file permissions
+  requirements:
+  - Ensure that the Docker socket file permissions are set to 660 or more restrictively
+element15:
+  name: /etc/default/docker file ownership
+  requirements:
+  - Ensure that the /etc/default/docker file ownership is set to root:root
+element16:
+  name: Container user
+  requirements:
+  - Ensure that a user for the container has been created
+element17:
+  name: Secrets are not stored in Dockerfiles
+  requirements:
+  - Ensure secrets are not stored in Dockerfiles
+element18:
+  name: Enable swarm mode
+  requirements:
+  - Ensure swarm mode is not Enabled, if not needed
+element19:
+  name: Linux kernel capabilities
+  requirements:
+  - Ensure that Linux kernel capabilities are restricted within containers
+element20:
+  name: sshd is not run within containers
+  requirements:
+  - Ensure sshd is not run within containers
+element21:
+  name: privileged ports are not mapped within containers
+  requirements:
+  - Ensure privileged ports are not mapped within containers
+element22:
+  name: Host's network namespace
+  requirements:
+  - Ensure that the host's network namespace is not shared
+element23:
+  name: Container's root filesystem
+  requirements:
+  - Ensure that the container's root filesystem is mounted as read only
+element24:
+  name: Host's process namespace
+  requirements:
+  - Ensure that the host's process namespace is not shared
+element25:
+  name: ulimit
+  requirements:
+  - Ensure that the default ulimit is overwritten at runtime if needed
+element26:
+  name: docker exec
+  requirements:
+  - Ensure that docker exec commands are not used with the privileged option
+  - Ensure that docker exec commands are not used with the user=root option
+element27:
+  name: Docker swarm overlay networks
+  requirements:
+  - Ensure that all Docker swarm overlay networks are encrypted
+element28:
+  name: Docker secrets management
+  requirements:
+  - Ensure that Docker's secret management commands are used for managing secrets
+    in a swarm cluster
+element29:
+  name: Management plane traffic is separated from data plane traffic
+  requirements:
+  - Ensure that management plane traffic is separated from data plane traffic
+element30:
+  name: Docker files and directories
+  requirements:
+  - Ensure auditing is configured for Docker files and directories - /run/containerd
+  - Ensure auditing is configured for Docker files and directories - /var/lib/docker
+  - Ensure auditing is configured for Docker files and directories - /etc/docker
+element31:
+  name: Docker service
+  requirements:
+  - Ensure auditing is configured for Docker files and directories - docker.service
+  - Ensure auditing is configured for Docker files and directories - containerd.sock
+  - Ensure auditing is configured for Docker files and directories - docker.socket
+element32:
+  name: Docker Audit
+  requirements:
+  - Ensure auditing is configured for Docker files and directories - /etc/default/docker
+  - Ensure auditing is configured for Docker files and directories - /etc/docker/daemon.json
+  - Ensure auditing is configured for Docker files and directories - /etc/containerd/config.toml
+element33:
+  name: Docker file auditing
+  requirements:
+  - Ensure auditing is configured for Docker files and directories - /etc/sysconfig/docker
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/containerd
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/containerd-shim
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/containerd-shim-runc-v1
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/containerd-shim-runc-v2
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/runc
+element34:
+  name: Network Traffic Restriction
+  requirements:
+  - Ensure network traffic is restricted between containers on the default bridge
+element35:
+  name: Docker registry
+  requirements:
+  - Ensure insecure registries are not used
+element36:
+  name: cgroup usage
+  requirements:
+  - Ensure the default cgroup usage has been confirmed
+  - Ensure that cgroup usage is confirmed
+element37:
+  name: Centralized and remote logging
+  requirements:
+  - Ensure containers are restricted from acquiring new privileges
+element38:
+  name: Docker Daemon Configuration
+  requirements:
+  - Ensure that a daemon-wide custom seccomp profile is applied if appropriate
+element39:
+  name: Docker service file ownership
+  requirements:
+  - Ensure that the docker.service file ownership is set to root:root
+element40:
+  name: Docker socket
+  requirements:
+  - Ensure that docker.socket file permissions are set to 644 or more restrictive
+element41:
+  name: /etc/docker
+  requirements:
+  - Ensure that the /etc/docker directory ownership is set to root:root
+element42:
+  name: Registry Certificate Ownership
+  requirements:
+  - Ensure that registry certificate file ownership is set to root:root
+element43:
+  name: TLS CA Certificate Ownership
+  requirements:
+  - Ensure that TLS CA certificate file ownership is set to root:root
+element44:
+  name: TLS CA certificate file
+  requirements:
+  - Ensure that TLS CA certificate file permissions are set to 444 or more restrictively
+element45:
+  name: Docker socket permissions
+  requirements:
+  - Ensure that the Docker socket file permissions are set to 660 or more restrictively
+  - Ensure that the daemon.json file ownership is set to root:root
+element46:
+  name: Docker file permissions
+  requirements:
+  - Ensure that the /etc/default/docker file permissions are set to 644 or more restrictively
+element47:
+  name: sysconfig/docker file permissions
+  requirements:
+  - Ensure that the /etc/sysconfig/docker file permissions are set to 644 or more
+    restrictively
+element48:
+  name: Docker file ownership
+  requirements:
+  - Ensure that the Containerd socket file ownership is set to root:root
+  - Ensure that the Containerd socket file permissions are set to 660 or more restrictively
+element49:
+  name: Container user creation
+  requirements:
+  - Ensure that a user for the container has been created
+element50:
+  name: Image Scanning & Rebuild
+  requirements:
+  - Ensure images are scanned and rebuilt to include security patches
+  - Ensure that HEALTHCHECK instructions have been added to container images
+element51:
+  name: HEALTHCHECK
+  requirements:
+  - Ensure that HEALTHCHECK instructions have been added to container images
+element52:
+  name: Setuid/Setgid Permissions
+  requirements:
+  - Ensure setuid and setgid permissions are removed
+element53:
+  name: Update Instructions
+  requirements:
+  - Ensure update instructions are not used alone in Dockerfiles
+element54:
+  name: Docker Engine
+  requirements:
+  - Ensure swarm mode is not Enabled, if not needed
+  - Ensure that, if applicable, an AppArmor Profile is enabled
+  - Ensure that, if applicable, SELinux security options are set
+element55:
+  name: Sensitive host system directories
+  requirements:
+  - Ensure sensitive host system directories are not mounted on containers
+element56:
+  name: SSH daemon
+  requirements:
+  - Ensure sshd is not run within containers
+  - Ensure privileged ports are not mapped within containers
+element57:
+  name: Container ports
+  requirements:
+  - Ensure that only needed ports are open on the container
+element58:
+  name: Network namespace
+  requirements:
+  - Ensure that the host's network namespace is not shared
+  - Ensure that the memory usage for containers is limited
+element59:
+  name: Memory management
+  requirements:
+  - Ensure that the memory usage for containers is limited
+element60:
+  name: CPU priority
+  requirements:
+  - Ensure that CPU priority is set appropriately on containers
+element61:
+  name: Root filesystem
+  requirements:
+  - Ensure that the container's root filesystem is mounted as read only
+  - Ensure that incoming container traffic is bound to a specific host interface
+element62:
+  name: Host interface
+  requirements:
+  - Ensure that the 'on-failure' container restart policy is set to '5'
+element63:
+  name: Host UTS namespace
+  requirements:
+  - Ensure that the host's UTS namespace is not shared
+element64:
+  name: Image Versioning
+  requirements:
+  - Ensure that Docker commands always make use of the latest version of their image
+element65:
+  name: Host User Namespaces
+  requirements:
+  - Ensure that the host's user namespaces are not shared
+element66:
+  name: Swarm services
+  requirements:
+  - Ensure that swarm services are bound to a specific host interface
+element67:
+  name: Docker Swarm
+  requirements:
+  - Ensure that all Docker swarm overlay networks are encrypted
+  - Ensure that Docker's secret management commands are used for managing secrets
+    in a swarm cluster
+element68:
+  name: Swarm Manager Auto-Lock Key
+  requirements:
+  - Ensure that the swarm manager auto-lock key is rotated periodically
+element69:
+  name: Management Plane Traffic
+  requirements:
+  - Ensure that management plane traffic is separated from data plane traffic
+element70:
+  name: Docker Daemon Audit
+  requirements:
+  - Ensure only trusted users are allowed to control Docker daemon
+element71:
+  name: Docker Audit Configuration
+  requirements:
+  - Ensure auditing is configured for Docker files and directories - /run/containerd
+  - Ensure auditing is configured for Docker files and directories - /var/lib/docker
+  - Ensure auditing is configured for Docker files and directories - /etc/docker
+  - Ensure auditing is configured for Docker files and directories - docker.service
+  - Ensure auditing is configured for Docker files and directories - /etc/default/docker
+  - Ensure auditing is configured for Docker files and directories - /etc/docker/daemon.json
+  - Ensure auditing is configured for Docker files and directories - /etc/sysconfig/docker
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/containerd
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/containerd-shim
+element72:
+  name: Docker Auditing
+  requirements:
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/containerd-shim-runc-v1
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/containerd-shim-runc-v2
+  - Ensure auditing is configured for Docker files and directories - /usr/bin/runc
+element73:
+  name: Logging level
+  requirements:
+  - Ensure the logging level is set to 'info'
+element74:
+  name: aufs storage driver
+  requirements:
+  - Ensure aufs storage driver is not used
+element75:
+  name: Logging mechanisms
+  requirements:
+  - Ensure containers are restricted from acquiring new privileges
+element76:
+  name: Userland Proxy
+  requirements:
+  - Ensure Userland Proxy is Disabled
+element77:
+  name: docker.socket permissions
+  requirements:
+  - Ensure that docker.socket file permissions are set to 644 or more restrictive
+element78:
+  name: Ensure that a user for the container has been created
+  requirements:
+  - Ensure that a user for the container has been created
+element79:
+  name: Images are scanned and rebuilt to include security patches
+  requirements:
+  - Ensure images are scanned and rebuilt to include security patches
+element80:
+  name: Dockerfile Update Instructions
+  requirements:
+  - Ensure update instructions are not used alone in Dockerfiles
+element81:
+  name: Secrets
+  requirements:
+  - Ensure secrets are not stored in Dockerfiles
+element82:
+  name: sshd
+  requirements:
+  - Ensure sshd is not run within containers
+element83:
+  name: Root filesystem read-only
+  requirements:
+  - Ensure that the container's root filesystem is mounted as read only
+element84:
+  name: Default ulimit
+  requirements:
+  - Ensure that the default ulimit is overwritten at runtime if needed
+element85:
+  name: Seccomp profile
+  requirements:
+  - Ensure the default seccomp profile is not Disabled
+element86:
+  name: container health
+  requirements:
+  - Ensure that container health is checked at runtime
+element87:
+  name: Docker image version
+  requirements:
+  - Ensure that Docker commands always make use of the latest version of their image
+element88:
+  name: Swarm Manager Auto-Lock Key Rotation
+  requirements:
+  - Ensure that the swarm manager auto-lock key is rotated periodically
