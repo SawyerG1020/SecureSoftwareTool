@@ -17,6 +17,18 @@ def read_pdf(p):
         raise ValueError(f"No extractable text: {p}")
     return text
 
+def load_documents(path1, path2):
+    return read_pdf(path1), read_pdf(path2)
+
+def _trim_chunk(chunk: str) -> str:
+    chunk = re.split(r"\n\s*Rationale:", chunk)[0]
+    chunk = re.sub(r"Profile Applicability:\s*\n(?:\s*•[^\n]*\n?)+", "", chunk)
+    parts = re.split(r"\n?\s*Description:", chunk, maxsplit=1)
+    header = " ".join(parts[0].split())       
+    header = re.sub(r"\s*\((?:Manual|Automated)\)", "", header)   
+    if len(parts) == 2:
+        return f"{header}\nDescription: {parts[1].strip()}"
+    return header
 
 def chunk_by_recommendation(text: str, max_chars: int = 1500) -> list[str]:
     lines = [
@@ -33,8 +45,9 @@ def chunk_by_recommendation(text: str, max_chars: int = 1500) -> list[str]:
         num = m.group(1)
         if num not in best or len(chunk) > len(best[num]):
             best[num] = chunk
-            key = lambda n: [int(x) for x in n.split(".")]
-    return [best[n][:max_chars] for n in sorted(best, key=key)]
+
+    key = lambda n: [int(x) for x in n.split(".")]
+    return [_trim_chunk(best[n])[:max_chars] for n in sorted(best, key=key)]
 
 
 def build_zero_shot_prompt(text: str) -> str:
@@ -44,66 +57,73 @@ def build_zero_shot_prompt(text: str) -> str:
         "specific configuration area or object that the recommendations apply to, "
         "such as 'Docker daemon', 'container images', or 'Dockerfile'. "
         "One KDE can map to multiple requirements.\n\n"
+        "Rules:\n"
+        "- Each requirement must be the title of a recommendation copied from TEXT "
+        "(the sentence starting with 'Ensure', without the rule number).\n"
+        "- Never use numbers or placeholders as requirements.\n"
+        "- Only use information that appears in TEXT.\n\n"
         "Return ONLY YAML in exactly this format:\n"
         "element1:\n"
         "  name: <KDE name>\n"
         "  requirements:\n"
-        "    - <requirement 1>\n"
-        "    - <requirement 2>\n"
+        "    - <recommendation title>\n"
         "element2:\n"
         "  name: ...\n\n"
         "Do not add explanations.\n\n"
         f"TEXT:\n{text}"
     )
-    
+
+
 def build_few_shot_prompt(text: str) -> str:
     return (
         "You are a security analyst reading a CIS Docker Benchmark document.\n"
         "Identify the key data elements (KDEs) in the text. A KDE is a specific "
         "configuration area or object that recommendations apply to. "
         "One KDE can map to multiple requirements.\n"
+        "Each requirement must be a recommendation title copied from TEXT. "
+        "The example below is only a format guide about a different system: "
+        "do NOT reuse its names or requirements. Only use information that "
+        "appears in TEXT.\n"
         "Return ONLY YAML, with no explanations.\n\n"
         "EXAMPLE TEXT:\n"
-        "1.1.3 Ensure auditing is configured for the Docker daemon. "
-        "Audit all Docker daemon activities.\n"
-        "1.1.4 Ensure auditing is configured for Docker files and directories "
-        "- /run/containerd. Audit /run/containerd.\n"
-        "2.1 Ensure network traffic is restricted between containers on the "
-        "default bridge.\n\n"
+        "3.1 Ensure SSH root login is disabled\n"
+        "Description: Direct root login over SSH should not be permitted.\n"
+        "3.2 Ensure SSH idle timeout is configured\n"
+        "Description: Idle SSH sessions should be closed automatically.\n"
+        "4.1 Ensure the web server runs as a non-root user\n"
+        "Description: The web server process should not run with root privileges.\n\n"
         "EXAMPLE OUTPUT:\n"
         "element1:\n"
-        "  name: Docker daemon\n"
+        "  name: SSH server\n"
         "  requirements:\n"
-        "    - Ensure auditing is configured for the Docker daemon\n"
+        "    - Ensure SSH root login is disabled\n"
+        "    - Ensure SSH idle timeout is configured\n"
         "element2:\n"
-        "  name: Docker files and directories\n"
+        "  name: Web server process\n"
         "  requirements:\n"
-        "    - Ensure auditing is configured for Docker files and directories - /run/containerd\n"
-        "element3:\n"
-        "  name: Default bridge network\n"
-        "  requirements:\n"
-        "    - Ensure network traffic is restricted between containers on the default bridge\n\n"
+        "    - Ensure the web server runs as a non-root user\n\n"
         f"TEXT:\n{text}\n\nOUTPUT:\n"
     )
-    
+
+
 def build_chain_of_thought_prompt(text: str) -> str:
     return (
-    "You are a security analyst reading a CIS Docker Benchmark document.\n"
-    "Identify the key data elements (KDEs) in the text. A KDE is a specific "
-    "configuration area or object that recommendations apply to. "
-    "One KDE can map to multiple requirements.\n\n"
-    "Think step by step:\n"
-    "Step 1: Read each recommendation and note what it applies to.\n"
-    "Step 2: Group recommendations that apply to the same thing.\n"
-    "Step 3: Give each group a short KDE name.\n"
-    "Step 4: Write the final answer.\n\n"
-    "Write your reasoning first. Then write the line FINAL YAML: followed by "
-    "the answer in this format:\n"
-    "element1:\n"
-    "  name: <KDE name>\n"
-    "  requirements:\n"
-    "    - <requirement>\n\n"
-    f"TEXT:\n{text}\n"
+        "You are a security analyst reading a CIS Docker Benchmark document.\n"
+        "Identify the key data elements (KDEs) in the text. A KDE is a specific "
+        "configuration area or object that recommendations apply to. "
+        "One KDE can map to multiple requirements.\n\n"
+        "Think step by step, writing each step on its own line:\n"
+        "Step 1: List the recommendation titles in TEXT (sentences starting with 'Ensure').\n"
+        "Step 2: For each title, say what Docker component it applies to.\n"
+        "Step 3: Group titles that apply to the same component and name the group.\n"
+        "Then write the line FINAL YAML: followed by the answer in this format:\n"
+        "element1:\n"
+        "  name: <KDE name>\n"
+        "  requirements:\n"
+        "    - <recommendation title>\n\n"
+        "Requirements must be recommendation titles copied from TEXT, never "
+        "numbers or placeholders.\n\n"
+        f"TEXT:\n{text}\n"
     )
     
     
@@ -126,14 +146,17 @@ def load_model():
     return _pipe
 
 
-def run_llm(prompt: str, pipe=None, max_new_tokens: int = 512) -> str:
+def run_llm(prompt: str, pipe=None, max_new_tokens: int = 768) -> str:
     pipe = pipe or load_model()
     messages = [{"role": "user", "content": prompt}]
     out = pipe(messages, max_new_tokens=max_new_tokens, do_sample=False)
     return out[0]["generated_text"][-1]["content"]
 
+def _clean_requirement(r) -> str:
+    r = re.sub(r"\s+", " ", str(r)).strip()
+    return re.sub(r"\s*\((?:Manual|Automated)\)\s*$", "", r)
 
-def run_kdes(output: str, prompt_type: str) -> list[tuple[str, list[str]]]:
+def parse_kdes(output: str, prompt_type: str) -> list[tuple[str, list[str]]]:
     if prompt_type == "chain-of-thought" and "FINAL YAML:" in output:
         output = output.split("FINAL YAML:")[-1]
     output = re.sub(r"```(?:yaml)?", "", output)
@@ -148,20 +171,28 @@ def run_kdes(output: str, prompt_type: str) -> list[tuple[str, list[str]]]:
                 reqs = v.get("requirements") or []
                 if isinstance(reqs, str):
                     reqs = [reqs]
-                result.append((str(v["name"]).strip(), [str(r).strip() for r in reqs if r]))
+                result.append((str(v["name"]).strip(), [_clean_requirement(r) for r in reqs if r]))
     return result
 
+def _chunk_title(chunk: str) -> str:
+    header = re.split(r"\bDescription:", chunk)[0]
+    header = " ".join(header.split())
+    header = re.sub(r"^\d+(?:\.\d+)+\s+", "", header)
+    return _clean_requirement(header)
 
-def extract_kdes(text, prompt_type, pipe=None, chunks_per_call=10, max_chunks=None):
+def extract_kdes(text, prompt_type, pipe=None, chunks_per_call=3, max_chunks=None):
     builder = PROMPT_BUILDERS[prompt_type]
     chunks = chunk_by_recommendation(text)
     if max_chunks:
         chunks = chunks[:max_chunks]
 
-    merged = {}   
+    valid = {_chunk_title(c).lower() for c in chunks}
+
+    merged = {}
     records = []
     for i in range(0, len(chunks), chunks_per_call):
         prompt = builder("\n\n".join(chunks[i:i + chunks_per_call]))
+        print(f"[{prompt_type}] calling model on chunks {i}-{i + chunks_per_call}...", flush=True)
         output = run_llm(prompt, pipe)
         records.append({
             "llm_name": MODEL_NAME,
@@ -169,7 +200,10 @@ def extract_kdes(text, prompt_type, pipe=None, chunks_per_call=10, max_chunks=No
             "prompt_type": prompt_type,
             "output": output,
         })
-        for name, reqs in run_kdes(output, prompt_type):
+        for name, reqs in parse_kdes(output, prompt_type):
+            reqs = [r for r in reqs if r.lower() in valid]
+            if not reqs:
+                continue
             entry = merged.setdefault(name.lower(), {"name": name, "requirements": []})
             for r in reqs:
                 if r not in entry["requirements"]:
@@ -202,16 +236,24 @@ def save_llm_outputs(records: list[dict], out_path: str = "outputs/llm_outputs.t
     return out
 
 
-def run_task1(path1, path2, yaml_prompt_type="few-shot", max_chunks=None, out_dir="outputs"):
+def run_task1(path1, path2, max_chunks=None, out_dir="outputs"):
     pipe = load_model()
     all_records = []
     for path in (path1, path2):
         text = read_pdf(path)
+        combined = {}
         for ptype in PROMPT_BUILDERS:
             kdes, records = extract_kdes(text, ptype, pipe, max_chunks=max_chunks)
             all_records += records
-            if ptype == yaml_prompt_type:
-                save_kdes_yaml(kdes, path, out_dir)
-    save_llm_outputs(all_records, Path(out_dir) / "llm_outputs.txt")
+            for e in kdes.values():
+                entry = combined.setdefault(
+                    e["name"].lower(), {"name": e["name"], "requirements": []}
+                )
+                for r in e["requirements"]:
+                    if r not in entry["requirements"]:
+                        entry["requirements"].append(r)
+            save_llm_outputs(all_records, Path(out_dir) / "llm_outputs.txt")
+        merged = {f"element{n}": e for n, e in enumerate(combined.values(), 1)}
+        save_kdes_yaml(merged, path, out_dir)
     
     

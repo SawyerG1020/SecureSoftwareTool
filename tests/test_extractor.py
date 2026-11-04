@@ -40,14 +40,14 @@ def test_build_chain_of_thought_prompt():
     assert "step by step" in prompt.lower()
     
 def fake_pipe(messages, **kwargs):
-    reply = "element1:\n  name: Docker daemon\n  requirements:\n    - Ensure X"
+    reply = "element1:\n  name: Docker daemon\n  requirements:\n    - Ensure a thing"
     return [{"generated_text": [{"role": "assistant", "content": reply}]}]
 
 
 def test_extract_kdes():
     text = "1.1.1 Ensure a thing\nDescription: x\n1.1.2 Ensure other thing\nDescription: y"
     kdes, records = extract_kdes(text, "zero-shot", pipe=fake_pipe)
-    assert kdes == {"element1": {"name": "Docker daemon", "requirements": ["Ensure X"]}}
+    assert kdes == {"element1": {"name": "Docker daemon", "requirements": ["Ensure a thing"]}}
     assert len(records) == 1
 
 
