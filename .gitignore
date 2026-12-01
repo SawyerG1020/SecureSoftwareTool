@@ -2,3 +2,6 @@ __pycache__/
 .pytest_cache/
 venv/
 check_pdfs.py
+data/dockerfiles.zip
+.vscode/
+outputs/scan-results-sample.csv
