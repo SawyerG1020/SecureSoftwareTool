@@ -5,3 +5,6 @@ check_pdfs.py
 data/dockerfiles.zip
 .vscode/
 outputs/scan-results-sample.csv
+build/
+dist/
+*.spec

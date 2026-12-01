@@ -237,23 +237,31 @@ def save_llm_outputs(records: list[dict], out_path: str = "outputs/llm_outputs.t
 
 
 def run_task1(path1, path2, max_chunks=None, out_dir="outputs"):
+    load_documents(path1, path2)  # validate both inputs before loading the model
     pipe = load_model()
     all_records = []
-    for path in (path1, path2):
-        text = read_pdf(path)
-        combined = {}
-        for ptype in PROMPT_BUILDERS:
-            kdes, records = extract_kdes(text, ptype, pipe, max_chunks=max_chunks)
-            all_records += records
-            for e in kdes.values():
-                entry = combined.setdefault(
-                    e["name"].lower(), {"name": e["name"], "requirements": []}
-                )
-                for r in e["requirements"]:
-                    if r not in entry["requirements"]:
-                        entry["requirements"].append(r)
-            save_llm_outputs(all_records, Path(out_dir) / "llm_outputs.txt")
-        merged = {f"element{n}": e for n, e in enumerate(combined.values(), 1)}
-        save_kdes_yaml(merged, path, out_dir)
-    
-    
+    cache = {}
+    same_name = Path(path1).stem == Path(path2).stem
+    yaml_paths = []
+    for idx, path in enumerate((path1, path2), 1):
+        key = str(Path(path).resolve())
+        if key not in cache:
+            text = read_pdf(path)
+            combined = {}
+            for ptype in PROMPT_BUILDERS:
+                kdes, records = extract_kdes(text, ptype, pipe, max_chunks=max_chunks)
+                all_records += records
+                for e in kdes.values():
+                    entry = combined.setdefault(
+                        e["name"].lower(), {"name": e["name"], "requirements": []}
+                    )
+                    for r in e["requirements"]:
+                        if r not in entry["requirements"]:
+                            entry["requirements"].append(r)
+                save_llm_outputs(all_records, Path(out_dir) / "llm_outputs.txt")
+            cache[key] = {f"element{n}": e for n, e in enumerate(combined.values(), 1)}
+        name = Path(path)
+        if same_name:
+            name = name.with_name(f"{name.stem}-input{idx}{name.suffix}")
+        yaml_paths.append(save_kdes_yaml(cache[key], name, out_dir))
+    return yaml_paths[0], yaml_paths[1]

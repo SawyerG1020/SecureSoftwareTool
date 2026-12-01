@@ -109,7 +109,9 @@ def execute_hadolint(
     rules_path,
     zip_path="data/dockerfiles.zip",
     batch_size=1000,
-    max_files=None
+    max_files=None,
+    hadolint="hadolint",
+    error_log="outputs/scan-errors.txt",
 ):
     """Execute Hadolint on Dockerfiles in batches."""
     rules_file = Path(rules_path)
@@ -176,7 +178,7 @@ def execute_hadolint(
                     path_map[destination.name] = entry.filename
 
                 command = [
-                    "hadolint",
+                    hadolint,
                     "--format", "json",
                     "--no-fail",
                     "--disable-ignore-pragma"
@@ -195,15 +197,22 @@ def execute_hadolint(
                 command.extend(paths)
 
                 def scan_batch(batch_paths):
-                    process = subprocess.run(
-                        command[:-len(paths)] + batch_paths,
-                        cwd=temp_dir,
-                        capture_output=True,
-                        text=True,
-                        encoding="utf-8",
-                        errors="replace",
-                        check=False
-                    )
+                    try:
+                        process = subprocess.run(
+                            command[:-len(paths)] + batch_paths,
+                            cwd=temp_dir,
+                            capture_output=True,
+                            text=True,
+                            encoding="utf-8",
+                            errors="replace",
+                            check=False
+                        )
+                    except FileNotFoundError as exc:
+                        raise RuntimeError(
+                            f"Hadolint executable not found: {hadolint}. "
+                            "Install it from https://github.com/hadolint/hadolint "
+                            "and add it to PATH (or pass --hadolint)."
+                        ) from exc
 
                     if process.returncode == 0:
                         return json.loads(process.stdout)
@@ -222,10 +231,10 @@ def execute_hadolint(
 
                     print(f"Hadolint failed on: {failed_file}", flush=True)
 
-                    error_log = Path("outputs/scan-errors.txt")
-                    error_log.parent.mkdir(parents=True, exist_ok=True)
+                    log_path = Path(error_log)
+                    log_path.parent.mkdir(parents=True, exist_ok=True)
 
-                    with error_log.open("a", encoding="utf-8") as log:
+                    with log_path.open("a", encoding="utf-8") as log:
                         log.write(f"File: {failed_file}\n")
                         log.write(f"Exit code: {process.returncode}\n")
                         log.write(process.stderr + "\n")

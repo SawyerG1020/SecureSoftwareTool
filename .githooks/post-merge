@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs after every `git pull` (post-merge) once install.py has set core.hooksPath.
+echo "Running test suite after git pull..."
+python -m pytest -q || python3 -m pytest -q
