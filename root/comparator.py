@@ -52,7 +52,6 @@ def load_yaml_files(path1, path2):
 def compare_element_names(
     kdes1, kdes2, out_path="outputs/name-differences.txt"
 ):
-    """Write names that appear in only one of the documents."""
     names1 = {element["name"] for element in kdes1.values()}
     names2 = {element["name"] for element in kdes2.values()}
     differences = sorted(names1.symmetric_difference(names2))
@@ -72,7 +71,6 @@ def compare_element_names(
 def compare_element_requirements(
     kdes1, kdes2, out_path="outputs/requirement-differences.txt"
 ):
-    """Write (name, requirement) pairs present in only one document."""
     pairs1 = {
         (element["name"], requirement)
         for element in kdes1.values()
